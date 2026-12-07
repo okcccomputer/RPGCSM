@@ -1,0 +1,28 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "Compilar RPGCSM (gcc)",
+            "command": "gcc",
+            "args": [
+                "-Wall",
+                "-g",
+                "${workspaceFolder}/RPGCSM.c",
+                "${workspaceFolder}/rpgfunc.c",
+                "-o",
+                "${workspaceFolder}/RPGCSM"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}
