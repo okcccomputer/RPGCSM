@@ -4,93 +4,56 @@
 #include "rpgstructs.h"
 #include "rpgfunc.h"
 
-#define MAX 5
-
 int main (){
 
-    Jogador jogador[MAX];
-    Personagem personagem[MAX];
-    Sessao sessao[MAX];
-    
+    Jogador *jogador = NULL;
+    Personagem *personagem = NULL;
+    Sessao *sessao = NULL;
+
     int qtdJogadores = 0, qtdPersonagens = 0, qtdSessoes = 0;
+    int capJogadores = BLOCO, capPersonagens = BLOCO, capSessoes = BLOCO;
+
     char ID[22];
-    int numero;
-     
+    int numero, pos;
     int opcao;
 
+    // alocacao inicial dos 3 vetores dinamicos
+    jogador = (Jogador *) malloc(capJogadores * sizeof(Jogador));
+    personagem = (Personagem *) malloc(capPersonagens * sizeof(Personagem));
+    sessao = (Sessao *) malloc(capSessoes * sizeof(Sessao));
+
+    if (jogador == NULL || personagem == NULL || sessao == NULL) {
+        printf("Erro: memoria insuficiente para iniciar o sistema!\n");
+        free(jogador);
+        free(personagem);
+        free(sessao);
+        exit(1);
+    }
+
     do {
-
-        printf("GERENCIADOR DE RPG\n");
-        printf("\n\n");
-
-        printf("\n--- CADASTROS ---\n");
-        printf("1 - Cadastrar jogador\n");
-        printf("2 - Cadastrar personagem\n");
-        printf("3 - Cadastrar sessao\n");
-
-        printf("\n--- CONSULTAS ---\n");
-        printf("4 - Consultar jogador\n");
-        printf("5 - Listar jogadores\n");
-        printf("6 - Consultar personagem\n");
-        printf("7 - Listar personagens\n");
-        printf("8 - Buscar sessao\n");
-        printf("9 - Listar sessoes\n");
-
-
-        printf("\n--- ALTERACOES ---\n");
-        printf("10 - Alterar jogador\n");
-        printf("11 - Excluir jogador\n");
-        printf("12 - Alterar personagem\n");
-        printf("13 - Excluir personagem\n");
-        printf("14 - Alterar sessao\n");
-        printf("15 - Excluir sessao\n");
-        printf("\n0 - Sair\n");
-
-        printf("\nEscolha uma opcao: ");
+        exibirMenu();
         scanf("%d", &opcao);
-        
+        limparBuffer();
+
         switch (opcao) {
 
             case 1: {
                 Jogador novo;
+                lerDadosJogador(&novo, 1);
 
-                printf("Nome: ");
-                scanf("%101s", novo.nome);
-                printf("Data de registro: ");
-                scanf("%d", &novo.data_registro);
-                printf("E-mail: ");
-                scanf("%101s", novo.email);
-                printf("ID do jogador: ");
-                scanf("%21s", novo.ID_jogador);
-
-                if (cadastrarJogador(jogador, &qtdJogadores, novo)) {
+                if (cadastrarJogador(&jogador, &qtdJogadores, &capJogadores, novo)) {
                     printf("Jogador cadastrado com sucesso!\n\n");
                 } else {
-                    printf("Nao foi possivel cadastrar o jogador.\n");
+                    printf("Nao foi possivel cadastrar o jogador (ID ja existe ou erro de memoria).\n");
                 }
                 break;
             }
 
             case 2: {
                 Personagem novo;
+                lerDadosPersonagem(&novo, 1);
 
-                printf("Nome: ");
-                scanf("%101s", novo.nome);
-                printf("Classe: ");
-                scanf("%d", &novo.classe);
-                printf("Especie: ");
-                scanf("%d", &novo.especie);
-                printf("ID do personagem: ");
-                scanf("%21s", novo.ID_personagem);
-                printf("Nivel: ");
-                scanf("%d", &novo.nivel);
-                printf("Experiencia: ");
-                scanf("%f", &novo.exp);
-                printf("Forca, agilidade e magia: ");
-                scanf("%f %f %f", &novo.stats.forca,
-                      &novo.stats.agilidade, &novo.stats.magia);
-
-                if (cadastrarPersonagem(personagem, &qtdPersonagens, novo)) {
+                if (cadastrarPersonagem(&personagem, &qtdPersonagens, &capPersonagens, novo)) {
                     printf("Personagem cadastrado com sucesso!\n");
                 } else {
                     printf("Nao foi possivel cadastrar o personagem.\n");
@@ -100,21 +63,9 @@ int main (){
 
             case 3: {
                 Sessao nova;
+                lerDadosSessao(&nova, 1);
 
-                printf("Numero da sessao: ");
-                scanf("%d", &nova.numero);
-                printf("ID do personagem: ");
-                scanf("%21s", nova.ID_personagem);
-                printf("ID do jogador: ");
-                scanf("%21s", nova.ID_jogador);
-                printf("Data da sessao: ");
-                scanf("%d", &nova.data_sessao);
-                printf("Experiencia recebida: ");
-                scanf("%f", &nova.exp_recebida);
-                printf("Dano causado: ");
-                scanf("%d", &nova.dano_causado);
-
-                if (cadastrarSessao(sessao, &qtdSessoes, nova)) {
+                if (cadastrarSessao(&sessao, &qtdSessoes, &capSessoes, nova)) {
                     printf("Sessao cadastrada com sucesso!\n");
                 } else {
                     printf("Nao foi possivel cadastrar a sessao.\n");
@@ -124,9 +75,14 @@ int main (){
 
             case 4:
                 printf("ID do jogador: ");
-                scanf("%21s", ID);
-                printf("Posicao encontrada: %d\n",
-                       buscarJogador(jogador, qtdJogadores, ID));
+                lerTexto(ID, 22);
+                pos = buscarJogador(jogador, qtdJogadores, ID);
+                if (pos != -1) {
+                    printf("\nJogador encontrado:\n");
+                    mostrarJogador(jogador[pos]);
+                } else {
+                    printf("Jogador nao encontrado.\n");
+                }
                 break;
 
             case 5:
@@ -135,52 +91,59 @@ int main (){
 
             case 6:
                 printf("ID do personagem: ");
-                scanf("%21s", ID);
-                printf("Posicao encontrada: %d\n",
-                       buscarPersonagem(personagem, qtdPersonagens, ID));
+                lerTexto(ID, 22);
+                pos = buscarPersonagem(personagem, qtdPersonagens, ID);
+                if (pos != -1) {
+                    printf("\nPersonagem encontrado:\n");
+                    mostrarPersonagem(personagem[pos]);
+                } else {
+                    printf("Personagem nao encontrado.\n");
+                }
                 break;
 
             case 7:
                 listarPersonagens(personagem, qtdPersonagens);
                 break;
 
-            case 8: {
-                int numero;
+            case 8:
                 printf("Numero da sessao: ");
                 scanf("%d", &numero);
-                printf("Posicao encontrada: %d\n",
-                       buscarSessao(sessao, qtdSessoes, numero));
+                limparBuffer();
+                pos = buscarSessao(sessao, qtdSessoes, numero);
+                if (pos != -1) {
+                    printf("\nSessao encontrada:\n");
+                    mostrarSessao(sessao[pos]);
+                } else {
+                    printf("Sessao nao encontrada.\n");
+                }
                 break;
-            }
 
             case 9:
-                listarSessoes(sessao, qtdSessoes);;
+                listarSessoes(sessao, qtdSessoes);
                 break;
 
             case 10: {
                 Jogador atualizado;
 
                 printf("ID do jogador a alterar: ");
-                scanf("%21s", ID);
-                printf("Novo nome: ");
-                scanf("%101s", atualizado.nome);
-                printf("Nova data de registro: ");
-                scanf("%d", &atualizado.data_registro);
-                printf("Novo e-mail: ");
-                scanf("%101s", atualizado.email);
-
-                if (alterarJogador(jogador, qtdJogadores, ID, atualizado)) {
-                    printf("Jogador alterado com sucesso!\n");
-                } else {
+                lerTexto(ID, 22);
+                if (buscarJogador(jogador, qtdJogadores, ID) == -1) {
                     printf("Jogador nao encontrado.\n");
+                } else {
+                    lerDadosJogador(&atualizado, 0);
+                    if (alterarJogador(jogador, qtdJogadores, ID, atualizado)) {
+                        printf("Jogador alterado com sucesso!\n");
+                    } else {
+                        printf("Nao foi possivel alterar o jogador.\n");
+                    }
                 }
                 break;
             }
 
             case 11:
                 printf("ID do jogador a excluir: ");
-                scanf("%21s", ID);
-                if (excluirJogador(jogador, &qtdJogadores, ID)) {
+                lerTexto(ID, 22);
+                if (excluirJogador(&jogador, &qtdJogadores, &capJogadores, ID)) {
                     printf("Jogador excluido com sucesso!\n");
                 } else {
                     printf("Jogador nao encontrado.\n");
@@ -191,30 +154,24 @@ int main (){
                 Personagem atualizado;
 
                 printf("ID do personagem a alterar: ");
-                scanf("%21s", ID);
-                printf("Novo nome: ");
-                scanf("%101s", atualizado.nome);
-                printf("Nova classe e especie: ");
-                scanf("%d %d", &atualizado.classe, &atualizado.especie);
-                printf("Novo nivel e experiencia: ");
-                scanf("%d %f", &atualizado.nivel, &atualizado.exp);
-                printf("Nova forca, agilidade e magia: ");
-                scanf("%f %f %f", &atualizado.stats.forca,
-                      &atualizado.stats.agilidade, &atualizado.stats.magia);
-
-                if (alterarPersonagem(personagem, qtdPersonagens, ID,
-                                       atualizado)) {
-                    printf("Personagem alterado com sucesso!\n");
-                } else {
+                lerTexto(ID, 22);
+                if (buscarPersonagem(personagem, qtdPersonagens, ID) == -1) {
                     printf("Personagem nao encontrado.\n");
+                } else {
+                    lerDadosPersonagem(&atualizado, 0);
+                    if (alterarPersonagem(personagem, qtdPersonagens, ID, atualizado)) {
+                        printf("Personagem alterado com sucesso!\n");
+                    } else {
+                        printf("Nao foi possivel alterar o personagem.\n");
+                    }
                 }
                 break;
             }
 
-             case 13:
+            case 13:
                 printf("ID do personagem a excluir: ");
-                scanf("%21s", ID);
-                if (excluirPersonagem(personagem, &qtdPersonagens, ID)) {
+                lerTexto(ID, 22);
+                if (excluirPersonagem(&personagem, &qtdPersonagens, &capPersonagens, ID)) {
                     printf("Personagem excluido com sucesso!\n");
                 } else {
                     printf("Personagem nao encontrado.\n");
@@ -223,23 +180,19 @@ int main (){
 
             case 14: {
                 Sessao atualizada;
-                int numero;
 
                 printf("Numero da sessao a alterar: ");
                 scanf("%d", &numero);
-                printf("Novo ID do personagem e do jogador: ");
-                scanf("%21s %21s", atualizada.ID_personagem,
-                      atualizada.ID_jogador);
-                printf("Nova data da sessao: ");
-                scanf("%d", &atualizada.data_sessao);
-                printf("Nova experiencia recebida e dano causado: ");
-                scanf("%f %d", &atualizada.exp_recebida,
-                      &atualizada.dano_causado);
-
-                if (alterarSessao(sessao, qtdSessoes, numero, atualizada)) {
-                    printf("Sessao alterada com sucesso!\n");
-                } else {
+                limparBuffer();
+                if (buscarSessao(sessao, qtdSessoes, numero) == -1) {
                     printf("Sessao nao encontrada.\n");
+                } else {
+                    lerDadosSessao(&atualizada, 0);
+                    if (alterarSessao(sessao, qtdSessoes, numero, atualizada)) {
+                        printf("Sessao alterada com sucesso!\n");
+                    } else {
+                        printf("Nao foi possivel alterar a sessao.\n");
+                    }
                 }
                 break;
             }
@@ -247,7 +200,8 @@ int main (){
             case 15:
                 printf("Numero da sessao a excluir: ");
                 scanf("%d", &numero);
-                if (excluirSessao(sessao, &qtdSessoes, numero)) {
+                limparBuffer();
+                if (excluirSessao(&sessao, &qtdSessoes, &capSessoes, numero)) {
                     printf("Sessao excluida com sucesso!\n");
                 } else {
                     printf("Sessao nao encontrada.\n");
@@ -264,8 +218,9 @@ int main (){
 
     } while (opcao != 0);
 
-    
-
+    free(jogador);
+    free(personagem);
+    free(sessao);
 
     return 0;
 }

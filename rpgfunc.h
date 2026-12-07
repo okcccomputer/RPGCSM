@@ -3,24 +3,44 @@
 
 #include "rpgstructs.h"
 
-#define MAX 5
+#define BLOCO 5
 
-int cadastrarJogador(Jogador jogador[], int *quantidade, Jogador novo);
-void listarJogadores(Jogador jogador[], int quantidade);
-int buscarJogador(Jogador jogador[], int quantidade, char ID[]);
-int alterarJogador(Jogador jogador[], int quantidade, char ID[], Jogador atualizado);
-int excluirJogador(Jogador jogador[], int *quantidade, char ID[]);
+// funcoes auxiliares de entrada e exibicao
+void limparBuffer();
+void lerTexto(char texto[], int tam);
+int lerData();
+void imprimirData(int data);
+void nomeClasse(int classe, char dest[]);
+void nomeEspecie(int especie, char dest[]);
+void exibirMenu();
 
-int cadastrarPersonagem(Personagem personagem[], int *quantidade, Personagem novo);
-void listarPersonagens(Personagem personagem[], int quantidade);
-int buscarPersonagem(Personagem personagem[], int quantidade, char ID[]);
-int alterarPersonagem(Personagem personagem[], int quantidade, char ID[], Personagem atualizado);
-int excluirPersonagem(Personagem personagem[], int *quantidade, char ID[]);
+void lerDadosJogador(Jogador *j, int lerID);
+void lerDadosPersonagem(Personagem *p, int lerID);
+void lerDadosSessao(Sessao *s, int lerNumero);
 
-int cadastrarSessao(Sessao sessao[], int *quantidade, Sessao nova);
-void listarSessoes(Sessao sessao[], int quantidade);
-int buscarSessao(Sessao sessao[], int quantidade, int numero);
-int alterarSessao(Sessao sessao[], int quantidade, int numero, Sessao atualizada);
-int excluirSessao(Sessao sessao[], int *quantidade, int numero);
+void mostrarJogador(Jogador j);
+void mostrarPersonagem(Personagem p);
+void mostrarSessao(Sessao s);
+
+// CRUD do jogador com alocacao dinamica
+int buscarJogador(Jogador *jogador, int quantidade, char ID[]);
+int cadastrarJogador(Jogador **jogador, int *quantidade, int *capacidade, Jogador novo);
+void listarJogadores(Jogador *jogador, int quantidade);
+int alterarJogador(Jogador *jogador, int quantidade, char ID[], Jogador atualizado);
+int excluirJogador(Jogador **jogador, int *quantidade, int *capacidade, char ID[]);
+
+// CRUD do personagem com alocacao dinamica
+int buscarPersonagem(Personagem *personagem, int quantidade, char ID[]);
+int cadastrarPersonagem(Personagem **personagem, int *quantidade, int *capacidade, Personagem novo);
+void listarPersonagens(Personagem *personagem, int quantidade);
+int alterarPersonagem(Personagem *personagem, int quantidade, char ID[], Personagem atualizado);
+int excluirPersonagem(Personagem **personagem, int *quantidade, int *capacidade, char ID[]);
+
+// CRUD da sessao com alocacao dinamica
+int buscarSessao(Sessao *sessao, int quantidade, int numero);
+int cadastrarSessao(Sessao **sessao, int *quantidade, int *capacidade, Sessao nova);
+void listarSessoes(Sessao *sessao, int quantidade);
+int alterarSessao(Sessao *sessao, int quantidade, int numero, Sessao atualizada);
+int excluirSessao(Sessao **sessao, int *quantidade, int *capacidade, int numero);
 
 #endif
