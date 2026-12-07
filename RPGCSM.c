@@ -11,24 +11,19 @@ int main (){
     Sessao *sessao = NULL;
 
     int qtdJogadores = 0, qtdPersonagens = 0, qtdSessoes = 0;
-    int capJogadores = BLOCO, capPersonagens = BLOCO, capSessoes = BLOCO;
+    int capJogadores = 0, capPersonagens = 0, capSessoes = 0;
 
     char ID[22];
-    int numero, pos;
+    int numero, pos, res;
     int opcao;
 
-    // alocacao inicial dos 3 vetores dinamicos
-    jogador = (Jogador *) malloc(capJogadores * sizeof(Jogador));
-    personagem = (Personagem *) malloc(capPersonagens * sizeof(Personagem));
-    sessao = (Sessao *) malloc(capSessoes * sizeof(Sessao));
+    // carrega os dados salvos dos arquivos binarios ao iniciar
+    carregarJogadores(&jogador, &qtdJogadores, &capJogadores);
+    carregarPersonagens(&personagem, &qtdPersonagens, &capPersonagens);
+    carregarSessoes(&sessao, &qtdSessoes, &capSessoes);
 
-    if (jogador == NULL || personagem == NULL || sessao == NULL) {
-        printf("Erro: memoria insuficiente para iniciar o sistema!\n");
-        free(jogador);
-        free(personagem);
-        free(sessao);
-        exit(1);
-    }
+    printf("Dados carregados: %d jogador(es), %d personagem(ns), %d sessao(oes).\n",
+           qtdJogadores, qtdPersonagens, qtdSessoes);
 
     do {
         exibirMenu();
@@ -41,10 +36,16 @@ int main (){
                 Jogador novo;
                 lerDadosJogador(&novo, 1);
 
-                if (cadastrarJogador(&jogador, &qtdJogadores, &capJogadores, novo)) {
+                res = cadastrarJogador(&jogador, &qtdJogadores, &capJogadores, novo);
+                if (res == 1) {
+                    salvarJogadores(jogador, qtdJogadores);
                     printf("Jogador cadastrado com sucesso!\n\n");
+                } else if (res == -1) {
+                    printf("Erro: ja existe um jogador com esse ID.\n");
+                } else if (res == -2) {
+                    printf("Erro: ja existe um jogador com esse e-mail.\n");
                 } else {
-                    printf("Nao foi possivel cadastrar o jogador (ID ou e-mail ja existe ou erro de memoria).\n");
+                    printf("Nao foi possivel cadastrar o jogador.\n");
                 }
                 break;
             }
@@ -53,10 +54,16 @@ int main (){
                 Personagem novo;
                 lerDadosPersonagem(&novo, 1);
 
-                if (cadastrarPersonagem(&personagem, &qtdPersonagens, &capPersonagens, novo)) {
+                res = cadastrarPersonagem(&personagem, &qtdPersonagens, &capPersonagens, novo);
+                if (res == 1) {
+                    salvarPersonagens(personagem, qtdPersonagens);
                     printf("Personagem cadastrado com sucesso!\n");
+                } else if (res == -1) {
+                    printf("Erro: ja existe um personagem com esse ID.\n");
+                } else if (res == -3) {
+                    printf("Erro: valores invalidos (classe/especie 1-8, nivel 1-20, atributos 1-100).\n");
                 } else {
-                    printf("Nao foi possivel cadastrar o personagem. ID ja existe ou erro de memoria.\n");
+                    printf("Nao foi possivel cadastrar o personagem.\n");
                 }
                 break;
             }
@@ -65,10 +72,20 @@ int main (){
                 Sessao nova;
                 lerDadosSessao(&nova, 1);
 
-                if (cadastrarSessao(&sessao, &qtdSessoes, &capSessoes, nova, jogador, qtdJogadores, personagem, qtdPersonagens)) {
+                res = cadastrarSessao(&sessao, &qtdSessoes, &capSessoes, nova,
+                                      jogador, qtdJogadores, personagem, qtdPersonagens);
+                if (res == 1) {
+                    salvarSessoes(sessao, qtdSessoes);
+                    salvarPersonagens(personagem, qtdPersonagens);
                     printf("Sessao cadastrada com sucesso!\n");
+                } else if (res == -1) {
+                    printf("Erro: ja existe uma sessao com esse numero.\n");
+                } else if (res == -2) {
+                    printf("Erro: jogador ou personagem nao encontrado no cadastro.\n");
+                } else if (res == -3) {
+                    printf("Erro: experiencia e dano nao podem ser negativos.\n");
                 } else {
-                    printf("Nao foi possivel cadastrar a sessao .Sessao duplicada, referencias invalidas ou dados incorretos.\n");
+                    printf("Nao foi possivel cadastrar a sessao.\n");
                 }
                 break;
             }
@@ -131,8 +148,12 @@ int main (){
                     printf("Jogador nao encontrado.\n");
                 } else {
                     lerDadosJogador(&atualizado, 0);
-                    if (alterarJogador(jogador, qtdJogadores, ID, atualizado)) {
+                    res = alterarJogador(jogador, qtdJogadores, ID, atualizado);
+                    if (res == 1) {
+                        salvarJogadores(jogador, qtdJogadores);
                         printf("Jogador alterado com sucesso!\n");
+                    } else if (res == -2) {
+                        printf("Erro: esse e-mail ja esta em uso por outro jogador.\n");
                     } else {
                         printf("Nao foi possivel alterar o jogador.\n");
                     }
@@ -143,8 +164,13 @@ int main (){
             case 11:
                 printf("ID do jogador a excluir: ");
                 lerTexto(ID, 22);
-                if (excluirJogador(&jogador, &qtdJogadores, &capJogadores, ID, sessao, qtdSessoes)) {
+                res = excluirJogador(&jogador, &qtdJogadores, &capJogadores, ID,
+                                     sessao, qtdSessoes);
+                if (res == 1) {
+                    salvarJogadores(jogador, qtdJogadores);
                     printf("Jogador excluido com sucesso!\n");
+                } else if (res == -2) {
+                    printf("Erro: nao e possivel excluir jogador que participa de alguma sessao.\n");
                 } else {
                     printf("Jogador nao encontrado.\n");
                 }
@@ -159,8 +185,12 @@ int main (){
                     printf("Personagem nao encontrado.\n");
                 } else {
                     lerDadosPersonagem(&atualizado, 0);
-                    if (alterarPersonagem(personagem, qtdPersonagens, ID, atualizado)) {
+                    res = alterarPersonagem(personagem, qtdPersonagens, ID, atualizado);
+                    if (res == 1) {
+                        salvarPersonagens(personagem, qtdPersonagens);
                         printf("Personagem alterado com sucesso!\n");
+                    } else if (res == -3) {
+                        printf("Erro: valores invalidos para o personagem.\n");
                     } else {
                         printf("Nao foi possivel alterar o personagem.\n");
                     }
@@ -171,8 +201,13 @@ int main (){
             case 13:
                 printf("ID do personagem a excluir: ");
                 lerTexto(ID, 22);
-                if (excluirPersonagem(&personagem, &qtdPersonagens, &capPersonagens, ID, sessao, qtdSessoes)) {
+                res = excluirPersonagem(&personagem, &qtdPersonagens, &capPersonagens, ID,
+                                        sessao, qtdSessoes);
+                if (res == 1) {
+                    salvarPersonagens(personagem, qtdPersonagens);
                     printf("Personagem excluido com sucesso!\n");
+                } else if (res == -2) {
+                    printf("Erro: nao e possivel excluir personagem que esta em alguma sessao.\n");
                 } else {
                     printf("Personagem nao encontrado.\n");
                 }
@@ -188,10 +223,17 @@ int main (){
                     printf("Sessao nao encontrada.\n");
                 } else {
                     lerDadosSessao(&atualizada, 0);
-                    if (alterarSessao(sessao, qtdSessoes, numero, atualizada, jogador, qtdJogadores, personagem, qtdPersonagens)) {
+                    res = alterarSessao(sessao, qtdSessoes, numero, atualizada,
+                                        jogador, qtdJogadores, personagem, qtdPersonagens);
+                    if (res == 1) {
+                        salvarSessoes(sessao, qtdSessoes);
                         printf("Sessao alterada com sucesso!\n");
+                    } else if (res == -2) {
+                        printf("Erro: jogador ou personagem informado nao existe.\n");
+                    } else if (res == -3) {
+                        printf("Erro: experiencia e dano nao podem ser negativos.\n");
                     } else {
-                        printf("Nao foi possivel alterar a sessao.jogador ou personagem inexistente\n");
+                        printf("Nao foi possivel alterar a sessao.\n");
                     }
                 }
                 break;
@@ -202,6 +244,7 @@ int main (){
                 scanf("%d", &numero);
                 limparBuffer();
                 if (excluirSessao(&sessao, &qtdSessoes, &capSessoes, numero)) {
+                    salvarSessoes(sessao, qtdSessoes);
                     printf("Sessao excluida com sucesso!\n");
                 } else {
                     printf("Sessao nao encontrada.\n");
@@ -209,7 +252,10 @@ int main (){
                 break;
 
             case 0:
-                printf("\nSistema Encerrado!\n");
+                salvarJogadores(jogador, qtdJogadores);
+                salvarPersonagens(personagem, qtdPersonagens);
+                salvarSessoes(sessao, qtdSessoes);
+                printf("\nDados salvos! Sistema Encerrado!\n");
                 break;
 
             default:
