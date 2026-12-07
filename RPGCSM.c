@@ -251,6 +251,11 @@ int main (){
                 }
                 break;
 
+            case 16:
+                menuConsultaSessoes(sessao, qtdSessoes, jogador, qtdJogadores,
+                                    personagem, qtdPersonagens);
+                break;
+
             case 0:
                 salvarJogadores(jogador, qtdJogadores);
                 salvarPersonagens(personagem, qtdPersonagens);

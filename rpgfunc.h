@@ -67,4 +67,27 @@ int alterarSessao(Sessao *sessao, int quantidade, int numero, Sessao atualizada,
                   Personagem *personagem, int qtdPersonagens);
 int excluirSessao(Sessao **sessao, int *quantidade, int *capacidade, int numero);
 
+// consultas filtradas da estrutura 3 (item 5f)
+void mostrarSessaoDetalhada(Sessao s, Jogador *jogador, int qtdJogadores,
+                            Personagem *personagem, int qtdPersonagens);
+void consultarSessoesPorJogador(Sessao *sessao, int qtdSessoes,
+                                Jogador *jogador, int qtdJogadores,
+                                Personagem *personagem, int qtdPersonagens,
+                                char idJog[]);
+void consultarSessoesPorPersonagem(Sessao *sessao, int qtdSessoes,
+                                   Jogador *jogador, int qtdJogadores,
+                                   Personagem *personagem, int qtdPersonagens,
+                                   char idPers[]);
+void consultarSessoesPorNumero(Sessao *sessao, int qtdSessoes,
+                               Jogador *jogador, int qtdJogadores,
+                               Personagem *personagem, int qtdPersonagens,
+                               int numMin);
+void consultarSessoesPorData(Sessao *sessao, int qtdSessoes,
+                             Jogador *jogador, int qtdJogadores,
+                             Personagem *personagem, int qtdPersonagens,
+                             int dataMin);
+void menuConsultaSessoes(Sessao *sessao, int qtdSessoes,
+                         Jogador *jogador, int qtdJogadores,
+                         Personagem *personagem, int qtdPersonagens);
+
 #endif

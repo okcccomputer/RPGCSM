@@ -96,6 +96,9 @@ void exibirMenu() {
     printf("13 - Excluir personagem\n");
     printf("14 - Alterar sessao\n");
     printf("15 - Excluir sessao\n");
+
+    printf("\n--- FILTROS ---\n");
+    printf("16 - Consultar sessoes por caracteristica\n");
     printf("\n0 - Sair\n");
     printf("\nEscolha uma opcao: ");
 }
@@ -788,4 +791,162 @@ int excluirSessao(Sessao **sessao, int *quantidade, int *capacidade, int numero)
     }
 
     return 1;
+}
+
+
+// CONSULTAS FILTRADAS DA ESTRUTURA 3 (ITEM 5F)
+
+void mostrarSessaoDetalhada(Sessao s, Jogador *jogador, int qtdJogadores,
+                            Personagem *personagem, int qtdPersonagens) {
+    int posJog = buscarJogador(jogador, qtdJogadores, s.ID_jogador);
+    int posPers = buscarPersonagem(personagem, qtdPersonagens, s.ID_personagem);
+    char cNome[30], eNome[30];
+
+    printf("----------------------------------------\n");
+    printf("Sessao Numero: %d | Data: ", s.numero);
+    imprimirData(s.data_sessao);
+    printf("\n");
+    printf("Exp recebida: %.2f | Dano causado: %d\n", s.exp_recebida, s.dano_causado);
+
+    if (posJog != -1) {
+        printf("Jogador: %s (ID: %s | E-mail: %s)\n",
+               jogador[posJog].nome, jogador[posJog].ID_jogador, jogador[posJog].email);
+    } else {
+        printf("Jogador: ID %s (nao encontrado)\n", s.ID_jogador);
+    }
+
+    if (posPers != -1) {
+        nomeClasse(personagem[posPers].classe, cNome);
+        nomeEspecie(personagem[posPers].especie, eNome);
+        printf("Personagem: %s (ID: %s | Classe: %s | Especie: %s | Nivel: %d)\n",
+               personagem[posPers].nome, personagem[posPers].ID_personagem,
+               cNome, eNome, personagem[posPers].nivel);
+    } else {
+        printf("Personagem: ID %s (nao encontrado)\n", s.ID_personagem);
+    }
+    printf("----------------------------------------\n");
+}
+
+void consultarSessoesPorJogador(Sessao *sessao, int qtdSessoes,
+                                Jogador *jogador, int qtdJogadores,
+                                Personagem *personagem, int qtdPersonagens,
+                                char idJog[]) {
+    int achou = 0;
+
+    printf("\n=== SESSOES DO JOGADOR %s ===\n", idJog);
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (strcmp(sessao[i].ID_jogador, idJog) == 0) {
+            mostrarSessaoDetalhada(sessao[i], jogador, qtdJogadores, personagem, qtdPersonagens);
+            achou++;
+        }
+    }
+    if (achou == 0) {
+        printf("Nenhuma sessao encontrada para esse jogador.\n");
+    } else {
+        printf("Total encontrado: %d sessao(oes).\n", achou);
+    }
+}
+
+void consultarSessoesPorPersonagem(Sessao *sessao, int qtdSessoes,
+                                   Jogador *jogador, int qtdJogadores,
+                                   Personagem *personagem, int qtdPersonagens,
+                                   char idPers[]) {
+    int achou = 0;
+
+    printf("\n=== SESSOES DO PERSONAGEM %s ===\n", idPers);
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (strcmp(sessao[i].ID_personagem, idPers) == 0) {
+            mostrarSessaoDetalhada(sessao[i], jogador, qtdJogadores, personagem, qtdPersonagens);
+            achou++;
+        }
+    }
+    if (achou == 0) {
+        printf("Nenhuma sessao encontrada para esse personagem.\n");
+    } else {
+        printf("Total encontrado: %d sessao(oes).\n", achou);
+    }
+}
+
+void consultarSessoesPorNumero(Sessao *sessao, int qtdSessoes,
+                               Jogador *jogador, int qtdJogadores,
+                               Personagem *personagem, int qtdPersonagens,
+                               int numMin) {
+    int achou = 0;
+
+    printf("\n=== SESSOES A PARTIR DO NUMERO %d ===\n", numMin);
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (sessao[i].numero >= numMin) {
+            mostrarSessaoDetalhada(sessao[i], jogador, qtdJogadores, personagem, qtdPersonagens);
+            achou++;
+        }
+    }
+    if (achou == 0) {
+        printf("Nenhuma sessao encontrada a partir desse numero.\n");
+    } else {
+        printf("Total encontrado: %d sessao(oes).\n", achou);
+    }
+}
+
+void consultarSessoesPorData(Sessao *sessao, int qtdSessoes,
+                             Jogador *jogador, int qtdJogadores,
+                             Personagem *personagem, int qtdPersonagens,
+                             int dataMin) {
+    int achou = 0;
+
+    printf("\n=== SESSOES A PARTIR DA DATA ");
+    imprimirData(dataMin);
+    printf(" ===\n");
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (sessao[i].data_sessao >= dataMin) {
+            mostrarSessaoDetalhada(sessao[i], jogador, qtdJogadores, personagem, qtdPersonagens);
+            achou++;
+        }
+    }
+    if (achou == 0) {
+        printf("Nenhuma sessao encontrada a partir dessa data.\n");
+    } else {
+        printf("Total encontrado: %d sessao(oes).\n", achou);
+    }
+}
+
+void menuConsultaSessoes(Sessao *sessao, int qtdSessoes,
+                         Jogador *jogador, int qtdJogadores,
+                         Personagem *personagem, int qtdPersonagens) {
+    int opc, valor;
+    char idBusca[22];
+
+    printf("\n--- CONSULTAR SESSOES POR CARACTERISTICA ---\n");
+    printf("1 - Por ID do jogador\n");
+    printf("2 - Por ID do personagem\n");
+    printf("3 - A partir de um numero de sessao\n");
+    printf("4 - A partir de uma data (DD/MM/AAAA)\n");
+    printf("0 - Voltar\n");
+    printf("Escolha: ");
+    scanf("%d", &opc);
+    limparBuffer();
+
+    if (opc == 1) {
+        printf("Digite o ID do jogador: ");
+        lerTexto(idBusca, 22);
+        consultarSessoesPorJogador(sessao, qtdSessoes, jogador, qtdJogadores,
+                                   personagem, qtdPersonagens, idBusca);
+    } else if (opc == 2) {
+        printf("Digite o ID do personagem: ");
+        lerTexto(idBusca, 22);
+        consultarSessoesPorPersonagem(sessao, qtdSessoes, jogador, qtdJogadores,
+                                      personagem, qtdPersonagens, idBusca);
+    } else if (opc == 3) {
+        printf("Digite o numero inicial da sessao: ");
+        scanf("%d", &valor);
+        limparBuffer();
+        consultarSessoesPorNumero(sessao, qtdSessoes, jogador, qtdJogadores,
+                                  personagem, qtdPersonagens, valor);
+    } else if (opc == 4) {
+        printf("Digite a data inicial (DD/MM/AAAA): ");
+        valor = lerData();
+        consultarSessoesPorData(sessao, qtdSessoes, jogador, qtdJogadores,
+                                personagem, qtdPersonagens, valor);
+    } else if (opc != 0) {
+        printf("Opcao invalida!\n");
+    }
 }
