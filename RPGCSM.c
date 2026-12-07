@@ -256,6 +256,11 @@ int main (){
                                     personagem, qtdPersonagens);
                 break;
 
+            case 17:
+                menuRelatorios(sessao, qtdSessoes, jogador, qtdJogadores,
+                               personagem, qtdPersonagens);
+                break;
+
             case 0:
                 salvarJogadores(jogador, qtdJogadores);
                 salvarPersonagens(personagem, qtdPersonagens);

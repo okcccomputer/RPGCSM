@@ -1,6 +1,7 @@
 #ifndef RPGFUNC_H
 #define RPGFUNC_H
 
+#include <stdio.h>
 #include "rpgstructs.h"
 
 #define BLOCO 5
@@ -14,6 +15,7 @@ void limparBuffer();
 void lerTexto(char texto[], int tam);
 int lerData();
 void imprimirData(int data);
+void escreverData(FILE *arq, int data);
 void nomeClasse(int classe, char dest[]);
 void nomeEspecie(int especie, char dest[]);
 void exibirMenu();
@@ -89,5 +91,24 @@ void consultarSessoesPorData(Sessao *sessao, int qtdSessoes,
 void menuConsultaSessoes(Sessao *sessao, int qtdSessoes,
                          Jogador *jogador, int qtdJogadores,
                          Personagem *personagem, int qtdPersonagens);
+
+// relatorios em arquivo texto (item 5g)
+void escreverSessaoRelatorio(FILE *arq, Sessao s, Jogador *jogador, int qtdJogadores,
+                             Personagem *personagem, int qtdPersonagens);
+void relatorioPorJogador(Sessao *sessao, int qtdSessoes,
+                         Jogador *jogador, int qtdJogadores,
+                         Personagem *personagem, int qtdPersonagens,
+                         char idJog[]);
+void relatorioPorPersonagem(Sessao *sessao, int qtdSessoes,
+                            Jogador *jogador, int qtdJogadores,
+                            Personagem *personagem, int qtdPersonagens,
+                            char idPers[]);
+void relatorioPorNumeroSessao(Sessao *sessao, int qtdSessoes,
+                              Jogador *jogador, int qtdJogadores,
+                              Personagem *personagem, int qtdPersonagens,
+                              int numMin);
+void menuRelatorios(Sessao *sessao, int qtdSessoes,
+                    Jogador *jogador, int qtdJogadores,
+                    Personagem *personagem, int qtdPersonagens);
 
 #endif

@@ -43,6 +43,13 @@ void imprimirData(int data) {
     printf("%02d/%02d/%04d", dia, mes, ano);
 }
 
+void escreverData(FILE *arq, int data) {
+    int ano = data / 10000;
+    int mes = (data / 100) % 100;
+    int dia = data % 100;
+    fprintf(arq, "%02d/%02d/%04d", dia, mes, ano);
+}
+
 void nomeClasse(int classe, char dest[]) {
     switch (classe) {
         case 1: strcpy(dest, "Guerreiro"); break;
@@ -97,8 +104,9 @@ void exibirMenu() {
     printf("14 - Alterar sessao\n");
     printf("15 - Excluir sessao\n");
 
-    printf("\n--- FILTROS ---\n");
+    printf("\n--- FILTROS E RELATORIOS ---\n");
     printf("16 - Consultar sessoes por caracteristica\n");
+    printf("17 - Gerar relatorio de sessoes (.txt)\n");
     printf("\n0 - Sair\n");
     printf("\nEscolha uma opcao: ");
 }
@@ -946,6 +954,195 @@ void menuConsultaSessoes(Sessao *sessao, int qtdSessoes,
         valor = lerData();
         consultarSessoesPorData(sessao, qtdSessoes, jogador, qtdJogadores,
                                 personagem, qtdPersonagens, valor);
+    } else if (opc != 0) {
+        printf("Opcao invalida!\n");
+    }
+}
+
+
+// RELATORIOS EM ARQUIVO TEXTO (ITEM 5G)
+
+void escreverSessaoRelatorio(FILE *arq, Sessao s, Jogador *jogador, int qtdJogadores,
+                             Personagem *personagem, int qtdPersonagens) {
+    int posJog = buscarJogador(jogador, qtdJogadores, s.ID_jogador);
+    int posPers = buscarPersonagem(personagem, qtdPersonagens, s.ID_personagem);
+    char cNome[30], eNome[30];
+
+    fprintf(arq, "--------------------------------------------------\n");
+    fprintf(arq, "SESSAO #%d\n", s.numero);
+    fprintf(arq, "  Data da sessao: ");
+    escreverData(arq, s.data_sessao);
+    fprintf(arq, "\n");
+    fprintf(arq, "  Experiencia recebida: %.2f\n", s.exp_recebida);
+    fprintf(arq, "  Dano causado: %d\n", s.dano_causado);
+
+    fprintf(arq, "\n  [Dados do Jogador]\n");
+    if (posJog != -1) {
+        fprintf(arq, "  ID: %s\n", jogador[posJog].ID_jogador);
+        fprintf(arq, "  Nome: %s\n", jogador[posJog].nome);
+        fprintf(arq, "  E-mail: %s\n", jogador[posJog].email);
+        fprintf(arq, "  Data de registro: ");
+        escreverData(arq, jogador[posJog].data_registro);
+        fprintf(arq, "\n");
+    } else {
+        fprintf(arq, "  ID: %s (cadastro nao encontrado)\n", s.ID_jogador);
+    }
+
+    fprintf(arq, "\n  [Dados do Personagem]\n");
+    if (posPers != -1) {
+        nomeClasse(personagem[posPers].classe, cNome);
+        nomeEspecie(personagem[posPers].especie, eNome);
+        fprintf(arq, "  ID: %s\n", personagem[posPers].ID_personagem);
+        fprintf(arq, "  Nome: %s\n", personagem[posPers].nome);
+        fprintf(arq, "  Classe: %s | Especie: %s\n", cNome, eNome);
+        fprintf(arq, "  Nivel: %d | Exp atual: %.2f\n",
+                personagem[posPers].nivel, personagem[posPers].exp);
+        fprintf(arq, "  Atributos -> Forca: %.2f | Agilidade: %.2f | Magia: %.2f\n",
+                personagem[posPers].stats.forca,
+                personagem[posPers].stats.agilidade,
+                personagem[posPers].stats.magia);
+    } else {
+        fprintf(arq, "  ID: %s (cadastro nao encontrado)\n", s.ID_personagem);
+    }
+    fprintf(arq, "--------------------------------------------------\n\n");
+}
+
+void relatorioPorJogador(Sessao *sessao, int qtdSessoes,
+                         Jogador *jogador, int qtdJogadores,
+                         Personagem *personagem, int qtdPersonagens,
+                         char idJog[]) {
+    FILE *arq = fopen("relatorio_jogador.txt", "w");
+    int cont = 0;
+
+    if (arq == NULL) {
+        printf("Erro ao criar o arquivo relatorio_jogador.txt!\n");
+        return;
+    }
+
+    fprintf(arq, "==================================================\n");
+    fprintf(arq, "     RELATORIO DE SESSOES POR JOGADOR (RPGCSM)\n");
+    fprintf(arq, "     Filtro - ID do Jogador: %s\n", idJog);
+    fprintf(arq, "==================================================\n\n");
+
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (strcmp(sessao[i].ID_jogador, idJog) == 0) {
+            escreverSessaoRelatorio(arq, sessao[i], jogador, qtdJogadores,
+                                    personagem, qtdPersonagens);
+            cont++;
+        }
+    }
+
+    if (cont == 0) {
+        fprintf(arq, "Nenhuma sessao encontrada para o jogador informado.\n");
+    } else {
+        fprintf(arq, "Total de sessoes no relatorio: %d\n", cont);
+    }
+
+    fclose(arq);
+    printf("Relatorio salvo em 'relatorio_jogador.txt' (%d sessao(oes)).\n", cont);
+}
+
+void relatorioPorPersonagem(Sessao *sessao, int qtdSessoes,
+                            Jogador *jogador, int qtdJogadores,
+                            Personagem *personagem, int qtdPersonagens,
+                            char idPers[]) {
+    FILE *arq = fopen("relatorio_personagem.txt", "w");
+    int cont = 0;
+
+    if (arq == NULL) {
+        printf("Erro ao criar o arquivo relatorio_personagem.txt!\n");
+        return;
+    }
+
+    fprintf(arq, "==================================================\n");
+    fprintf(arq, "   RELATORIO DE SESSOES POR PERSONAGEM (RPGCSM)\n");
+    fprintf(arq, "   Filtro - ID do Personagem: %s\n", idPers);
+    fprintf(arq, "==================================================\n\n");
+
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (strcmp(sessao[i].ID_personagem, idPers) == 0) {
+            escreverSessaoRelatorio(arq, sessao[i], jogador, qtdJogadores,
+                                    personagem, qtdPersonagens);
+            cont++;
+        }
+    }
+
+    if (cont == 0) {
+        fprintf(arq, "Nenhuma sessao encontrada para o personagem informado.\n");
+    } else {
+        fprintf(arq, "Total de sessoes no relatorio: %d\n", cont);
+    }
+
+    fclose(arq);
+    printf("Relatorio salvo em 'relatorio_personagem.txt' (%d sessao(oes)).\n", cont);
+}
+
+void relatorioPorNumeroSessao(Sessao *sessao, int qtdSessoes,
+                              Jogador *jogador, int qtdJogadores,
+                              Personagem *personagem, int qtdPersonagens,
+                              int numMin) {
+    FILE *arq = fopen("relatorio_sessoes.txt", "w");
+    int cont = 0;
+
+    if (arq == NULL) {
+        printf("Erro ao criar o arquivo relatorio_sessoes.txt!\n");
+        return;
+    }
+
+    fprintf(arq, "==================================================\n");
+    fprintf(arq, "   RELATORIO DE SESSOES A PARTIR DE NUMERO\n");
+    fprintf(arq, "   Filtro - Sessoes a partir do numero: %d\n", numMin);
+    fprintf(arq, "==================================================\n\n");
+
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (sessao[i].numero >= numMin) {
+            escreverSessaoRelatorio(arq, sessao[i], jogador, qtdJogadores,
+                                    personagem, qtdPersonagens);
+            cont++;
+        }
+    }
+
+    if (cont == 0) {
+        fprintf(arq, "Nenhuma sessao encontrada a partir do numero informado.\n");
+    } else {
+        fprintf(arq, "Total de sessoes no relatorio: %d\n", cont);
+    }
+
+    fclose(arq);
+    printf("Relatorio salvo em 'relatorio_sessoes.txt' (%d sessao(oes)).\n", cont);
+}
+
+void menuRelatorios(Sessao *sessao, int qtdSessoes,
+                    Jogador *jogador, int qtdJogadores,
+                    Personagem *personagem, int qtdPersonagens) {
+    int opc, numMin;
+    char idBusca[22];
+
+    printf("\n--- GERAR RELATORIO DE SESSOES (.TXT) ---\n");
+    printf("1 - Relatorio por ID do jogador\n");
+    printf("2 - Relatorio por ID do personagem\n");
+    printf("3 - Relatorio a partir de um numero de sessao\n");
+    printf("0 - Voltar\n");
+    printf("Escolha: ");
+    scanf("%d", &opc);
+    limparBuffer();
+
+    if (opc == 1) {
+        printf("Digite o ID do jogador: ");
+        lerTexto(idBusca, 22);
+        relatorioPorJogador(sessao, qtdSessoes, jogador, qtdJogadores,
+                            personagem, qtdPersonagens, idBusca);
+    } else if (opc == 2) {
+        printf("Digite o ID do personagem: ");
+        lerTexto(idBusca, 22);
+        relatorioPorPersonagem(sessao, qtdSessoes, jogador, qtdJogadores,
+                               personagem, qtdPersonagens, idBusca);
+    } else if (opc == 3) {
+        printf("Digite o numero inicial da sessao: ");
+        scanf("%d", &numMin);
+        limparBuffer();
+        relatorioPorNumeroSessao(sessao, qtdSessoes, jogador, qtdJogadores,
+                                 personagem, qtdPersonagens, numMin);
     } else if (opc != 0) {
         printf("Opcao invalida!\n");
     }
