@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "rpgfunc.h"
 
 
@@ -41,6 +42,53 @@ void imprimirData(int data) {
     int mes = (data / 100) % 100;
     int dia = data % 100;
     printf("%02d/%02d/%04d", dia, mes, ano);
+}
+
+static int emailEmUso(Jogador *jogador, int quantidade, const char *email,
+                      int ignorarPosicao) {
+    if (email == NULL) {
+        return 1;
+    }
+
+    for (int i = 0; i < quantidade; i++) {
+        if (i != ignorarPosicao && strcmp(jogador[i].email, email) == 0) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+static int personagemValido(Personagem p) {
+    return p.classe >= 1 && p.classe <= 8 &&
+           p.especie >= 1 && p.especie <= 8 &&
+           p.nivel >= 1 && p.nivel <= 20 &&
+           isfinite(p.stats.forca) &&
+           p.stats.forca >= 1 && p.stats.forca <= 100 &&
+           isfinite(p.stats.agilidade) &&
+           p.stats.agilidade >= 1 && p.stats.agilidade <= 100 &&
+           isfinite(p.stats.magia) &&
+           p.stats.magia >= 1 && p.stats.magia <= 100;
+}
+
+static int jogadorVinculadoASessao(Sessao *sessao, int qtdSessoes,
+                                   const char *ID) {
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (strcmp(sessao[i].ID_jogador, ID) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int personagemVinculadoASessao(Sessao *sessao, int qtdSessoes,
+                                      const char *ID) {
+    for (int i = 0; i < qtdSessoes; i++) {
+        if (strcmp(sessao[i].ID_personagem, ID) == 0) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void nomeClasse(int classe, char dest[]) {
@@ -212,11 +260,11 @@ int buscarJogador(Jogador *jogador, int quantidade, char ID[]) {
 
 int cadastrarJogador(Jogador **jogador, int *quantidade, int *capacidade, Jogador novo) {
 
-    if (jogador == NULL || quantidade == NULL || capacidade == NULL || *quantidade < 0) {
+    if (jogador == NULL || quantidade == NULL || capacidade == NULL || *quantidade < 0 || *capacidade < 0) {
         return 0;
     }
 
-    if (buscarJogador(*jogador, *quantidade, novo.ID_jogador) != -1) {
+    if (buscarJogador(*jogador, *quantidade, novo.ID_jogador) != -1|| emailEmUso(*jogador, *quantidade, novo.email, -1)) {
         return 0;
     }
 
@@ -255,7 +303,7 @@ int alterarJogador(Jogador *jogador, int quantidade, char ID[], Jogador atualiza
 
     int posicao = buscarJogador(jogador, quantidade, ID);
 
-    if (posicao == -1) {
+    if (posicao == -1 || emailEmUso(jogador, quantidade, atualizado.email, posicao)) {
         return 0;
     }
     strcpy(atualizado.ID_jogador, jogador[posicao].ID_jogador);
@@ -264,14 +312,14 @@ int alterarJogador(Jogador *jogador, int quantidade, char ID[], Jogador atualiza
     return 1;
 }
 
-int excluirJogador(Jogador **jogador, int *quantidade, int *capacidade, char ID[]) {
+int excluirJogador(Jogador **jogador, int *quantidade, int *capacidade, char ID[],Sessao *sessao, int qtdSessoes) {
 
     if (jogador == NULL || quantidade == NULL || capacidade == NULL) {
         return 0;
     }
     int posicao = buscarJogador(*jogador, *quantidade, ID);
 
-    if (posicao == -1) {
+    if (posicao == -1 || jogadorVinculadoASessao(sessao, qtdSessoes, ID)) {
         return 0;
     }
     for (int i = posicao; i < *quantidade - 1; i++) {
@@ -315,7 +363,7 @@ int buscarPersonagem(Personagem *personagem, int quantidade, char ID[]) {
 
 int cadastrarPersonagem(Personagem **personagem, int *quantidade, int *capacidade, Personagem novo) {
 
-    if (personagem == NULL || quantidade == NULL || capacidade == NULL || *quantidade < 0) {
+    if (personagem == NULL || quantidade == NULL || capacidade == NULL || *quantidade < 0 || *capacidade < 0 || !personagemValido(novo)) {
         return 0;
     }
 
@@ -357,7 +405,7 @@ int alterarPersonagem(Personagem *personagem, int quantidade, char ID[], Persona
 
     int posicao = buscarPersonagem(personagem, quantidade, ID);
 
-    if (posicao == -1) {
+    if (posicao == -1 || !personagemValido(atualizado)) {
         return 0;
     }
 
@@ -367,7 +415,7 @@ int alterarPersonagem(Personagem *personagem, int quantidade, char ID[], Persona
     return 1;
 }
 
-int excluirPersonagem(Personagem **personagem, int *quantidade, int *capacidade, char ID[]) {
+int excluirPersonagem(Personagem **personagem, int *quantidade, int *capacidade, char ID[], Sessao *sessao, int qtdSessoes) {
 
     if (personagem == NULL || quantidade == NULL || capacidade == NULL) {
         return 0;
@@ -375,7 +423,7 @@ int excluirPersonagem(Personagem **personagem, int *quantidade, int *capacidade,
 
     int posicao = buscarPersonagem(*personagem, *quantidade, ID);
 
-    if (posicao == -1) {
+    if (posicao == -1 || personagemVinculadoASessao(sessao, qtdSessoes, ID)) {
         return 0;
     }
     for (int i = posicao; i < *quantidade - 1; i++) {
@@ -418,9 +466,12 @@ int buscarSessao(Sessao *sessao, int quantidade, int numero) {
     return -1;
 }
 
-int cadastrarSessao(Sessao **sessao, int *quantidade, int *capacidade, Sessao nova) {
+int cadastrarSessao(Sessao **sessao, int *quantidade, int *capacidade, Sessao nova,Jogador *jogador, int qtdJogadores,Personagem *personagem, int qtdPersonagens) {
 
-    if (sessao == NULL || quantidade == NULL || capacidade == NULL || *quantidade < 0) {
+    if (sessao == NULL || quantidade == NULL || capacidade == NULL || *quantidade < 0 || *capacidade < 0|| 
+        buscarJogador(jogador, qtdJogadores, nova.ID_jogador) == -1 ||
+        buscarPersonagem(personagem, qtdPersonagens, nova.ID_personagem) == -1 ||
+        !isfinite(nova.exp_recebida) || nova.exp_recebida < 0){
         return 0;
     }
     if (buscarSessao(*sessao, *quantidade, nova.numero) != -1) {
@@ -437,9 +488,33 @@ int cadastrarSessao(Sessao **sessao, int *quantidade, int *capacidade, Sessao no
         *sessao = temp;
         *capacidade = novaCap;
     }
-
+    //  A sessão só é adicionada depois de passar pelas validações. 
     (*sessao)[*quantidade] = nova;
     (*quantidade)++;
+
+    //  Atualiza a experiência do personagem vinculado à sessão e, se necessário, aumenta o nível e os atributos do personagem. 
+    int posPersonagem =
+        buscarPersonagem(personagem, qtdPersonagens, nova.ID_personagem);
+    Personagem *p = &personagem[posPersonagem];
+
+    p->exp += nova.exp_recebida;
+
+    if (nova.exp_recebida > p->nivel / 2.0) {
+        /* Mantém os limites definidos para os dados do personagem. */
+        if (p->nivel < 20) {
+            p->nivel++;
+        }
+        if (p->stats.forca < 100) {
+            p->stats.forca++;
+        }
+        if (p->stats.agilidade < 100) {
+            p->stats.agilidade++;
+        }
+        if (p->stats.magia < 100) {
+            p->stats.magia++;
+        }
+    }
+
 
     return 1;
 }
@@ -456,11 +531,13 @@ void listarSessoes(Sessao *sessao, int quantidade) {
     }
 }
 
-int alterarSessao(Sessao *sessao, int quantidade, int numero, Sessao atualizada) {
+int alterarSessao(Sessao *sessao, int quantidade, int numero, Sessao atualizada, Jogador *jogador, int qtdJogadores,Personagem *personagem, int qtdPersonagens) {
 
     int posicao = buscarSessao(sessao, quantidade, numero);
 
-    if (posicao == -1) {
+    if (posicao == -1 || buscarJogador(jogador, qtdJogadores, atualizada.ID_jogador) == -1 ||
+        buscarPersonagem(personagem, qtdPersonagens, atualizada.ID_personagem) == -1 ||
+        !isfinite(atualizada.exp_recebida) || atualizada.exp_recebida < 0 ) {
         return 0;
     }
 

@@ -27,20 +27,21 @@ int buscarJogador(Jogador *jogador, int quantidade, char ID[]);
 int cadastrarJogador(Jogador **jogador, int *quantidade, int *capacidade, Jogador novo);
 void listarJogadores(Jogador *jogador, int quantidade);
 int alterarJogador(Jogador *jogador, int quantidade, char ID[], Jogador atualizado);
-int excluirJogador(Jogador **jogador, int *quantidade, int *capacidade, char ID[]);
+int excluirJogador(Jogador **jogador, int *quantidade, int *capacidade, char ID[],Sessao *sessao, int qtdSessoes);
 
 // CRUD do personagem com alocacao dinamica
 int buscarPersonagem(Personagem *personagem, int quantidade, char ID[]);
 int cadastrarPersonagem(Personagem **personagem, int *quantidade, int *capacidade, Personagem novo);
 void listarPersonagens(Personagem *personagem, int quantidade);
 int alterarPersonagem(Personagem *personagem, int quantidade, char ID[], Personagem atualizado);
-int excluirPersonagem(Personagem **personagem, int *quantidade, int *capacidade, char ID[]);
+int excluirPersonagem(Personagem **personagem, int *quantidade, int *capacidade, char ID[],Sessao *sessao, int qtdSessoes);
 
 // CRUD da sessao com alocacao dinamica
 int buscarSessao(Sessao *sessao, int quantidade, int numero);
-int cadastrarSessao(Sessao **sessao, int *quantidade, int *capacidade, Sessao nova);
+int cadastrarSessao(Sessao **sessao, int *quantidade, int *capacidade, Sessao nova,Jogador *jogador, int qtdJogadores,Personagem *personagem, int qtdPersonagens);
 void listarSessoes(Sessao *sessao, int quantidade);
-int alterarSessao(Sessao *sessao, int quantidade, int numero, Sessao atualizada);
+int alterarSessao(Sessao *sessao, int quantidade, int numero, Sessao atualizada,Jogador *jogador, int qtdJogadores,
+                  Personagem *personagem, int qtdPersonagens);
 int excluirSessao(Sessao **sessao, int *quantidade, int *capacidade, int numero);
 
 #endif

@@ -44,7 +44,7 @@ int main (){
                 if (cadastrarJogador(&jogador, &qtdJogadores, &capJogadores, novo)) {
                     printf("Jogador cadastrado com sucesso!\n\n");
                 } else {
-                    printf("Nao foi possivel cadastrar o jogador (ID ja existe ou erro de memoria).\n");
+                    printf("Nao foi possivel cadastrar o jogador (ID ou e-mail ja existe ou erro de memoria).\n");
                 }
                 break;
             }
@@ -56,7 +56,7 @@ int main (){
                 if (cadastrarPersonagem(&personagem, &qtdPersonagens, &capPersonagens, novo)) {
                     printf("Personagem cadastrado com sucesso!\n");
                 } else {
-                    printf("Nao foi possivel cadastrar o personagem.\n");
+                    printf("Nao foi possivel cadastrar o personagem. ID ja existe ou erro de memoria.\n");
                 }
                 break;
             }
@@ -65,10 +65,10 @@ int main (){
                 Sessao nova;
                 lerDadosSessao(&nova, 1);
 
-                if (cadastrarSessao(&sessao, &qtdSessoes, &capSessoes, nova)) {
+                if (cadastrarSessao(&sessao, &qtdSessoes, &capSessoes, nova, jogador, qtdJogadores, personagem, qtdPersonagens)) {
                     printf("Sessao cadastrada com sucesso!\n");
                 } else {
-                    printf("Nao foi possivel cadastrar a sessao.\n");
+                    printf("Nao foi possivel cadastrar a sessao .Sessao duplicada, referencias invalidas ou dados incorretos.\n");
                 }
                 break;
             }
@@ -143,7 +143,7 @@ int main (){
             case 11:
                 printf("ID do jogador a excluir: ");
                 lerTexto(ID, 22);
-                if (excluirJogador(&jogador, &qtdJogadores, &capJogadores, ID)) {
+                if (excluirJogador(&jogador, &qtdJogadores, &capJogadores, ID, sessao, qtdSessoes)) {
                     printf("Jogador excluido com sucesso!\n");
                 } else {
                     printf("Jogador nao encontrado.\n");
@@ -171,7 +171,7 @@ int main (){
             case 13:
                 printf("ID do personagem a excluir: ");
                 lerTexto(ID, 22);
-                if (excluirPersonagem(&personagem, &qtdPersonagens, &capPersonagens, ID)) {
+                if (excluirPersonagem(&personagem, &qtdPersonagens, &capPersonagens, ID, sessao, qtdSessoes)) {
                     printf("Personagem excluido com sucesso!\n");
                 } else {
                     printf("Personagem nao encontrado.\n");
@@ -188,10 +188,10 @@ int main (){
                     printf("Sessao nao encontrada.\n");
                 } else {
                     lerDadosSessao(&atualizada, 0);
-                    if (alterarSessao(sessao, qtdSessoes, numero, atualizada)) {
+                    if (alterarSessao(sessao, qtdSessoes, numero, atualizada, jogador, qtdJogadores, personagem, qtdPersonagens)) {
                         printf("Sessao alterada com sucesso!\n");
                     } else {
-                        printf("Nao foi possivel alterar a sessao.\n");
+                        printf("Nao foi possivel alterar a sessao.jogador ou personagem inexistente\n");
                     }
                 }
                 break;
